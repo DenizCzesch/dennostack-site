@@ -1,0 +1,72 @@
+---
+import '../design/fonts.css';
+import '../design/tokens.css';
+import '../design/components.css';
+import '../design/site.css';
+import geist from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+import { site } from '../lib/site';
+import { bereiche, veroeffentlicht } from '../lib/beitraege';
+
+interface Props {
+  titel: string;
+  beschreibung: string;
+  indexieren?: boolean;
+  schema?: object;
+}
+const { titel, beschreibung, indexieren = true, schema } = Astro.props;
+const adresse = new URL(Astro.url.pathname, Astro.site).href;
+const vorschaubild = new URL('/og.png', Astro.site).href;
+const beitraege = await veroeffentlicht();
+const aktiv = bereiche.filter((b) => beitraege.some((x) => x.bereich.id === b.id));
+const jahr = new Date().getFullYear();
+---
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titel}</title>
+    <meta name="description" content={beschreibung} />
+    {indexieren ? <link rel="canonical" href={adresse} /> : <meta name="robots" content="noindex" />}
+    <meta name="author" content={site.autor} />
+    <meta name="theme-color" content="#f0f4f9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b1020" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={geist} as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:title" content={titel} />
+    <meta property="og:description" content={beschreibung} />
+    <meta property="og:url" content={adresse} />
+    <meta property="og:image" content={vorschaubild} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="dennostack: Wie Marketing mit KI wirklich funktioniert." />
+    <meta name="twitter:card" content="summary_large_image" />
+    {schema && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />}
+  </head>
+  <body class="text-body">
+    <a class="skip" href="#inhalt">Zum Inhalt</a>
+    <div class="ds-ruler">
+      <header class="ds-header">
+        <a class="ds-header__brand" href="/"><span class="ds-header__mark" aria-hidden="true"></span>dennostack</a>
+        <nav class="ds-header__nav" aria-label="Hauptnavigation">
+          {aktiv.map((b) => <a href={b.pfad}>{b.name}</a>)}
+          <a href="/#themen">Themen</a>
+          <a href="/#arbeitsweise">Arbeitsweise</a>
+          <a href="/#ueber-mich">Über mich</a>
+        </nav>
+      </header>
+      <main id="inhalt"><slot /></main>
+      <footer class="ds-footer">
+        <span>© {jahr} dennostack</span>
+        <nav class="fuss-links" aria-label="Fußzeile">
+          {site.profile.map((p) => <a href={p.url} rel="me">{p.name}</a>)}
+          <a href="/impressum/">Impressum</a>
+          <a href="/datenschutz/">Datenschutz</a>
+        </nav>
+      </footer>
+    </div>
+  </body>
+</html>

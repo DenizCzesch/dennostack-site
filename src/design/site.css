@@ -1,0 +1,97 @@
+/* Ergänzungen der Website zum Designsystem: Rahmen, One-Pager, Textseiten.
+   Muster, die sich bewähren, wandern später ins Designsystem. */
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+section[id] { scroll-margin-top: 0; }
+[data-tabs] { scroll-margin-top: var(--space-8); }
+
+.skip { position: absolute; left: var(--space-4); top: -100px; z-index: 1; background: var(--ink); color: var(--on-ink); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); }
+.skip:focus { top: var(--space-4); color: var(--on-ink); }
+
+/* Lineale: auf großen Bildschirmen begrenzt und zentriert */
+.ds-ruler { width: min(var(--layout-content-max), 100% - 2 * var(--layout-ruler-inset)); margin-inline: auto; box-sizing: border-box; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+.ds-ruler > main { flex: 1; }
+.ds-ruler .ds-footer { border-top: 0; }
+main > :last-child { border-bottom: 1px solid var(--line); }
+
+.ds-header__nav a { padding-block: var(--space-2); }
+
+/* Hero */
+.hero { padding-inline: var(--space-8); }
+.hero .ds-hero__title { max-width: 12ch; }
+.hero-raster { border-block: 1px solid var(--line); }
+.hero-raster .ds-dotgrid { border-radius: 0; min-height: 224px; }
+.hit-1 { left: 18%; top: 62%; }
+.hit-2 { left: 49%; top: 30%; }
+.hit-3 { left: 76%; top: 70%; }
+
+/* Abschnitte */
+.abschnitt { padding: var(--space-24) var(--space-8); border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: var(--space-8); }
+.abschnitt__kopf { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); }
+.abschnitt__kopf h2 { max-width: 20ch; text-wrap: balance; }
+
+/* Themen. Ohne Skript stehen alle drei Bereiche untereinander. */
+.ds-tabs__list[hidden], .ds-tabs__panel[hidden] { display: none; }
+.thema { align-items: center; }
+.thema__text { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); }
+.thema__text p { color: var(--ink-muted); max-width: 46ch; }
+.thema .ds-stage { display: flex; justify-content: center; }
+.thema .ds-ui { width: 100%; box-sizing: border-box; }
+.schritte { list-style: none; padding: 0; display: flex; flex-direction: column; }
+.schritte li { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); padding-block: 10px; font-size: 15px; border-top: 1px solid var(--line); }
+.schritte li:first-child { border-top: 0; }
+.schritte span { font-family: var(--font-mono); font-size: 12px; color: var(--ink-soft); white-space: nowrap; }
+.schritte .mensch { color: var(--ink); }
+.schritte .mensch::before { content: "● "; color: var(--signal); }
+
+/* Arbeitsweise */
+.prinzipien { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
+.prinzip { padding: var(--space-8); display: flex; flex-direction: column; gap: var(--space-3); }
+.prinzip + .prinzip { border-left: 1px solid var(--line); }
+.prinzip p { color: var(--ink-muted); }
+.abschnitt--offen { border-bottom: 1px solid var(--line); padding-bottom: var(--space-12); }
+
+/* Neueste Beiträge */
+.beitraege { list-style: none; padding: 0; }
+.beitraege li { border-top: 1px solid var(--line); padding-block: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); }
+.beitraege a { color: var(--ink); text-decoration: none; }
+.beitraege a:hover { color: var(--signal); }
+.beitraege p { color: var(--ink-muted); max-width: var(--layout-measure); }
+
+/* Über mich */
+.person { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-8); align-items: start; }
+.person__text { display: flex; flex-direction: column; gap: var(--space-4); }
+.person__text p { max-width: var(--layout-measure); }
+.person__links { display: flex; flex-wrap: wrap; gap: var(--space-3); padding-top: var(--space-2); }
+
+/* Textseiten: Impressum, Datenschutz, 404 */
+.textseite { padding: var(--space-16) var(--space-8) var(--space-24); display: flex; flex-direction: column; gap: var(--space-4); }
+.textseite > * { max-width: var(--layout-measure); }
+.textseite h1 { padding-bottom: var(--space-4); }
+.textseite h2 { padding-top: var(--space-6); }
+.textseite ul { padding-left: var(--space-5); }
+.textseite address { font-style: normal; }
+
+.fuss-links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
+
+@media (max-width: 860px) {
+  .prinzipien, .person { grid-template-columns: minmax(0, 1fr); }
+  .prinzip + .prinzip { border-left: 0; border-top: 1px solid var(--line); }
+  .ds-tabs__panel { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .ds-ruler { width: calc(100% - 2 * var(--space-4)); }
+  .text-h1 { font-size: 36px; }
+  .text-h2 { font-size: 32px; }
+  .ds-header, .ds-footer, .hero, .prinzip { padding-inline: var(--space-5); }
+  .ds-header { gap: var(--space-2) var(--space-6); }
+  .abschnitt, .textseite { padding: var(--space-16) var(--space-5); }
+  .hero-raster .ds-dotgrid { min-height: 176px; }
+  .hit-1 { left: 10%; }
+  .hit-2 { left: 38%; }
+  .hit-3 { left: 58%; }
+  .ds-tabs__panel { padding: var(--space-5); }
+  .ds-stage { padding: var(--space-4); }
+}

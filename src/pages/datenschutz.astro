@@ -1,0 +1,28 @@
+---
+import Seite from '../layouts/Seite.astro';
+import { site } from '../lib/site';
+---
+<Seite titel="Datenschutz · dennostack" beschreibung="Welche Daten beim Besuch von dennostack.com verarbeitet werden, wofür und welche Rechte du hast.">
+  <div class="textseite">
+    <h1 class="text-h1">Datenschutz</h1>
+    <p>Diese Website kommt ohne Cookies, ohne Werbung und ohne eingebundene Inhalte anderer Anbieter aus. Schriften und Bilder werden von dennostack.com selbst geladen.</p>
+
+    <h2 class="text-h3">Verantwortlich</h2>
+    <p>Deniz Czesch, Anschrift im <a href="/impressum/">Impressum</a>, E-Mail: <a href={`mailto:${site.email}`}>{site.email}</a></p>
+
+    <h2 class="text-h3">Auslieferung über Cloudflare</h2>
+    <p>Die Website wird über Cloudflare ausgeliefert (Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA). Beim Aufruf verarbeitet Cloudflare technisch notwendige Daten: IP-Adresse, Zeitpunkt, aufgerufene Adresse, Browser und Betriebssystem sowie die zuvor besuchte Seite, falls dein Browser sie mitschickt.</p>
+    <p>Das ist nötig, um die Seite anzuzeigen und Angriffe abzuwehren. Rechtsgrundlage ist das berechtigte Interesse an einer sicheren und schnellen Website (Art. 6 Abs. 1 lit. f DSGVO). Dabei können Daten in die USA übertragen werden. Näheres steht in der <a href="https://www.cloudflare.com/privacypolicy/">Datenschutzerklärung von Cloudflare</a>.</p>
+
+    <h2 class="text-h3">E-Mail</h2>
+    <p>Wenn du mir schreibst, verarbeite ich deine Adresse und deine Nachricht, um zu antworten (Art. 6 Abs. 1 lit. f DSGVO). Die Nachricht läuft über die E-Mail-Weiterleitung von Cloudflare in ein Postfach bei Google. Ich lösche sie, sobald sie nicht mehr gebraucht wird und keine Aufbewahrungspflicht besteht.</p>
+
+    <h2 class="text-h3">Links</h2>
+    <p>Links zu LinkedIn, GitHub und Quellen sind einfache Verweise. Erst wenn du sie anklickst, gelten die Regeln des jeweiligen Anbieters.</p>
+
+    <h2 class="text-h3">Deine Rechte</h2>
+    <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit. Einer Verarbeitung aufgrund berechtigter Interessen kannst du widersprechen. Außerdem kannst du dich bei einer Aufsichtsbehörde beschweren, zum Beispiel beim Landesbeauftragten für den Datenschutz und die Informationsfreiheit Baden-Württemberg.</p>
+
+    <p class="ds-card__meta">Stand: 30. Dezember 2026</p>
+  </div>
+</Seite>

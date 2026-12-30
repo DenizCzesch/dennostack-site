@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dennostack-site",
+  "send_metrics": false,
+  "compatibility_date": "2026-12-30",
+  // Nur statische Dateien, kein Worker-Skript. Domain wird erst zum Livegang ergänzt.
+  "assets": {
+    "directory": "./dist/",
+    "not_found_handling": "404-page",
+    "html_handling": "force-trailing-slash"
+  }
+}

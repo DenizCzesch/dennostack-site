@@ -1,0 +1,27 @@
+---
+import Seite from '../layouts/Seite.astro';
+import { site } from '../lib/site';
+
+// Die Anschrift steht nicht im Repo, sondern kommt als Build-Variable.
+const anschrift = (process.env.IMPRESSUM_ANSCHRIFT ?? '').split('|').map((z) => z.trim()).filter(Boolean);
+// Cloudflare setzt WORKERS_CI_BRANCH. Ohne Anschrift geht main nicht online.
+if (!anschrift.length && process.env.WORKERS_CI_BRANCH === 'main') {
+  throw new Error('IMPRESSUM_ANSCHRIFT fehlt. Bitte in Cloudflare als Build-Variable eintragen.');
+}
+---
+<Seite titel="Impressum · dennostack" beschreibung="Impressum von dennostack.com mit Angaben zur verantwortlichen Person und Kontakt.">
+  <div class="textseite">
+    <h1 class="text-h1">Impressum</h1>
+    <h2 class="text-h3">Angaben gemäß § 5 DDG</h2>
+    <address>
+      Deniz Czesch<br />
+      {anschrift.length ? anschrift.map((z) => <>{z}<br /></>) : <>(Anschrift wird beim Veröffentlichen eingesetzt)<br /></>}
+    </address>
+    <h2 class="text-h3">Kontakt</h2>
+    <p>E-Mail: <a href={`mailto:${site.email}`}>{site.email}</a></p>
+    <h2 class="text-h3">Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
+    <p>Deniz Czesch, Anschrift wie oben</p>
+    <h2 class="text-h3">Urheberrecht</h2>
+    <p>Texte und Bilder auf dieser Website sind urheberrechtlich geschützt. Der Quellcode der Website steht unter der MIT-Lizenz.</p>
+  </div>
+</Seite>

@@ -1,0 +1,5 @@
+# Suche, KI-Suche, KI-Agenten und KI-Training sind willkommen.
+User-agent: *
+Allow: /
+
+Sitemap: https://dennostack.com/sitemap-index.xml
