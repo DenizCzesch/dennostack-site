@@ -23,6 +23,9 @@ main > :last-child { border-bottom: 1px solid var(--line); }
 .hero .ds-hero__title { max-width: 12ch; }
 .hero-raster { border-block: 1px solid var(--line); }
 .hero-raster .ds-dotgrid { border-radius: 0; min-height: 224px; }
+.hero-raster .ds-dotgrid.belebt { background-image: none; }
+.hero-raster canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero-raster .ds-dotgrid__hit { pointer-events: none; }
 .hit-1 { left: 18%; top: 62%; }
 .hit-2 { left: 49%; top: 30%; }
 .hit-3 { left: 76%; top: 70%; }
@@ -37,20 +40,96 @@ main > :last-child { border-bottom: 1px solid var(--line); }
 .thema { align-items: center; }
 .thema__text { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); }
 .thema__text p { color: var(--ink-muted); max-width: 46ch; }
-.thema .ds-stage { display: flex; justify-content: center; }
-.thema .ds-ui { width: 100%; box-sizing: border-box; }
-.schritte { list-style: none; padding: 0; display: flex; flex-direction: column; }
-.schritte li { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); padding-block: 10px; font-size: 15px; border-top: 1px solid var(--line); }
-.schritte li:first-child { border-top: 0; }
-.schritte span { font-family: var(--font-mono); font-size: 12px; color: var(--ink-soft); white-space: nowrap; }
-.schritte .mensch { color: var(--ink); }
-.schritte .mensch::before { content: "● "; color: var(--signal); }
+.ds-tabs__panel.thema { grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: var(--space-12); }
 
-/* Arbeitsweise */
-.prinzipien { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
-.prinzip { padding: var(--space-8); display: flex; flex-direction: column; gap: var(--space-3); }
-.prinzip + .prinzip { border-left: 1px solid var(--line); }
-.prinzip p { color: var(--ink-muted); }
+/* Grafiken: Grundbild plus bewegliche Ebenen, siehe components/Szene.astro */
+.szene { position: relative; border: 1px solid var(--line); border-radius: var(--radius-xl); overflow: hidden; background: var(--surface-tint); aspect-ratio: 4 / 3; }
+.szene img, .szene svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+.szene .kugel { offset-path: path("M290 440L290 626L345 592Q352 552 366 561L492 490Q497 448 506 457L634 386Q641 345 650 355L780 284Q786 245 794 254L866 220"); offset-rotate: 0deg; offset-distance: 57%; }
+.szene .gelesen { fill: var(--signal); opacity: 0; }
+.szene .schatten { fill: #0e1420; opacity: 0.12; }
+.szene__pause { position: absolute; right: var(--space-1); bottom: var(--space-1); width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: #39445a; cursor: pointer; display: grid; place-items: center; opacity: 0.55; }
+.szene__pause[hidden] { display: none; }
+.szene__pause:hover, .szene__pause:focus-visible { opacity: 1; }
+.szene__pause:focus-visible { outline: 2px solid #2e5bff; outline-offset: -4px; }
+.szene__pause::before { content: ""; width: 4px; height: 12px; border-inline: 4px solid currentColor; }
+.angehalten .szene__pause::before { width: 0; height: 0; border-block: 7px solid transparent; border-inline: 12px solid currentColor; border-right: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .laeuft .kugel { animation: kugel-weg 10s linear infinite; }
+  .laeuft .kugel__form { animation: kugel-form 10s linear infinite; }
+  .laeuft .gelesen { animation: gelesen 9s ease-in-out infinite; }
+  .laeuft g:nth-of-type(2) > .gelesen { animation-delay: 0.45s; }
+  .laeuft g:nth-of-type(3) > .gelesen { animation-delay: 0.9s; }
+  .laeuft g:nth-of-type(4) > .gelesen { animation-delay: 1.35s; }
+  .laeuft g:nth-of-type(5) > .gelesen { animation-delay: 1.8s; }
+  .laeuft g:nth-of-type(6) > .gelesen { animation-delay: 2.25s; }
+  .laeuft .karte { animation: karte 9s ease-in-out infinite; }
+  .laeuft .seite { animation: seite 9s ease-in-out infinite; }
+  .laeuft .wuerfel { animation: wuerfel 9s ease-in infinite; }
+  .laeuft .schatten { animation: schatten 9s ease-in infinite; }
+  .angehalten * { animation-play-state: paused !important; }
+  .thema__text > * { animation: einblenden 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  .thema__text > :nth-child(2) { animation-delay: 0.07s; }
+  .thema__text > :nth-child(3) { animation-delay: 0.14s; }
+}
+@media (prefers-reduced-motion: reduce) { .szene__pause { display: none; } }
+
+/* Halte an Presse, Tor und Ring, danach Ziel */
+@keyframes kugel-weg {
+  0% { offset-distance: 0%; animation-timing-function: ease-in; }
+  9% { offset-distance: 13.3%; }
+  12% { offset-distance: 19.8%; }
+  15% { offset-distance: 19.8%; animation-timing-function: ease-in-out; }
+  28% { offset-distance: 39.3%; }
+  33% { offset-distance: 39.3%; animation-timing-function: ease-in-out; }
+  46% { offset-distance: 57%; }
+  53% { offset-distance: 57%; animation-timing-function: ease-in-out; }
+  67% { offset-distance: 79.8%; }
+  71% { offset-distance: 79.8%; animation-timing-function: ease-in-out; }
+  83%, 100% { offset-distance: 100%; }
+}
+@keyframes kugel-form {
+  0% { opacity: 0; }
+  3%, 8.5% { opacity: 1; transform: scale(1); }
+  9%, 12% { opacity: 0; transform: scale(0.4); }
+  15%, 95% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; }
+}
+@keyframes gelesen { 0%, 12%, 100% { opacity: 0; } 5% { opacity: 0.4; } }
+@keyframes karte {
+  0%, 34% { opacity: 0; transform: translateY(16px); }
+  44% { opacity: 1; transform: translateY(-7px); }
+  58% { transform: translateY(3px); }
+  74% { transform: translateY(-5px); }
+  94% { opacity: 1; transform: translateY(2px); }
+  100% { opacity: 0; transform: translateY(8px); }
+}
+@keyframes seite {
+  0% { opacity: 0; transform: translateY(-110px); }
+  4% { opacity: 1; }
+  16%, 93% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-24px); }
+}
+@keyframes wuerfel {
+  0%, 22% { opacity: 0; transform: translateY(-120px); }
+  25% { opacity: 1; }
+  32% { transform: translateY(0); animation-timing-function: ease-out; }
+  36% { transform: translateY(-10px); }
+  40%, 93% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-24px); }
+}
+@keyframes schatten { 0%, 26% { opacity: 0; } 32%, 92% { opacity: 0.12; } 97%, 100% { opacity: 0; } }
+@keyframes einblenden { from { opacity: 0; transform: translateY(12px); } }
+
+/* Was mir wichtig ist */
+.werte { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
+.wert { padding: var(--space-8); display: flex; align-items: center; gap: var(--space-6); }
+.wert:nth-child(even) { border-left: 1px solid var(--line); }
+.wert:nth-child(n + 3) { border-top: 1px solid var(--line); }
+.wert__icon { flex: none; width: 96px; height: 96px; filter: drop-shadow(0 6px 7px #0e142026); }
+.wert__text { display: flex; flex-direction: column; gap: var(--space-2); }
+.wert__text p { color: var(--ink-muted); }
 .abschnitt--offen { border-bottom: 1px solid var(--line); padding-bottom: var(--space-12); }
 
 /* Neueste Beiträge */
@@ -66,6 +145,40 @@ main > :last-child { border-bottom: 1px solid var(--line); }
 .person__text p { max-width: var(--layout-measure); }
 .person__links { display: flex; flex-wrap: wrap; gap: var(--space-3); padding-top: var(--space-2); }
 
+.abschnitt__text { max-width: 60ch; color: var(--ink-muted); }
+
+/* Wissensgraph: strukturierte Daten als Bild und als Code */
+.graph { position: relative; border: 1px solid var(--line); border-radius: var(--radius-2xl); background: var(--surface); height: 560px; overflow: hidden; }
+.graph__linien { position: absolute; inset: 0; width: 100%; height: 100%; }
+.graph__linien path { fill: none; stroke: var(--line-control); stroke-opacity: 0.55; stroke-width: 1.2; }
+.graph__linien text { font-family: var(--font-mono); font-size: 11px; text-anchor: middle; fill: var(--ink-soft); stroke: var(--surface); stroke-width: 5px; paint-order: stroke; }
+.graph__linien g { transition: opacity 0.2s; }
+.graph__linien .an path { stroke: var(--signal); stroke-opacity: 1; stroke-width: 1.6; }
+.graph__linien .an text { fill: var(--ink); }
+.graph__knoten { list-style: none; padding: var(--space-6); display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.graph__knoten li { transition: opacity 0.2s; }
+.belebt .graph__knoten { display: block; padding: 0; }
+.belebt .graph__knoten li { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.auswahl li:not(.an), .auswahl g:not(.an) { opacity: 0.25; }
+.knoten { display: flex; align-items: center; gap: var(--space-2); padding: 6px; border: 0; border-radius: var(--radius-pill); background: none; color: var(--ink); font: inherit; text-align: left; white-space: nowrap; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.belebt .knoten { position: absolute; left: -16px; top: 0; transform: translateY(-50%); }
+.knoten:active { cursor: grabbing; }
+.knoten:focus-visible { outline: 2px solid var(--signal); outline-offset: 0; }
+.knoten__punkt { flex: none; box-sizing: border-box; width: 20px; height: 20px; border-radius: 50%; background: var(--surface-tint); border: 1.5px solid var(--signal); transition: transform 0.2s; }
+.knoten--person .knoten__punkt, .knoten--website .knoten__punkt { background: var(--signal); box-shadow: 0 0 0 6px color-mix(in srgb, var(--signal) 18%, transparent); }
+.knoten--url .knoten__punkt, .knoten--thing .knoten__punkt, .knoten--place .knoten__punkt { background: var(--surface); border-color: var(--line-control); }
+.knoten:hover .knoten__punkt, .knoten[aria-pressed="true"] .knoten__punkt { transform: scale(1.2); }
+.knoten__text { display: flex; flex-direction: column; font-size: 14px; font-weight: 500; line-height: 1.25; text-shadow: 0 0 4px var(--surface), 0 0 4px var(--surface), 0 0 4px var(--surface); }
+.knoten__typ { font-family: var(--font-mono); font-size: 11px; font-weight: 400; color: var(--ink-soft); }
+.code { border: 1px solid var(--line); border-radius: var(--radius-2xl); background: var(--surface); overflow: hidden; }
+.code__kopf { display: flex; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) var(--space-5); border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 12px; color: var(--ink-soft); }
+.code__text { scrollbar-width: thin; scrollbar-color: var(--line-control) transparent; position: relative; margin: 0; max-height: 380px; overflow: auto; padding: var(--space-4) 0; font-family: var(--font-mono); font-size: 13px; line-height: 1.6; color: var(--ink-muted); }
+.code__text:focus-visible { outline: 2px solid var(--signal); outline-offset: -3px; }
+.code__text code { display: block; width: max-content; min-width: 100%; box-sizing: border-box; padding-inline: var(--space-5); font: inherit; }
+.code__text b { font-weight: 400; color: var(--signal); }
+.code__block { display: block; margin-inline: calc(-1 * var(--space-5)); padding-inline: var(--space-5); transition: background-color 0.2s; }
+.code__block.an { background: color-mix(in srgb, var(--signal) 10%, transparent); box-shadow: inset 3px 0 0 var(--signal); }
+
 /* Textseiten: Impressum, Datenschutz, 404 */
 .textseite { padding: var(--space-16) var(--space-8) var(--space-24); display: flex; flex-direction: column; gap: var(--space-4); }
 .textseite > * { max-width: var(--layout-measure); }
@@ -77,15 +190,18 @@ main > :last-child { border-bottom: 1px solid var(--line); }
 .fuss-links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
 
 @media (max-width: 860px) {
-  .prinzipien, .person { grid-template-columns: minmax(0, 1fr); }
-  .prinzip + .prinzip { border-left: 0; border-top: 1px solid var(--line); }
-  .ds-tabs__panel { grid-template-columns: minmax(0, 1fr); }
+  .werte, .person { grid-template-columns: minmax(0, 1fr); }
+  .wert:nth-child(even) { border-left: 0; }
+  .wert + .wert { border-top: 1px solid var(--line); }
+  .ds-tabs__panel.thema { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {
   .ds-ruler { width: calc(100% - 2 * var(--space-4)); }
   .text-h1 { font-size: 36px; }
   .text-h2 { font-size: 32px; }
-  .ds-header, .ds-footer, .hero, .prinzip { padding-inline: var(--space-5); }
+  .ds-header, .ds-footer, .hero, .wert { padding-inline: var(--space-5); }
+  .wert { gap: var(--space-4); }
+  .wert__icon { width: 72px; height: 72px; }
   .ds-header { gap: var(--space-2) var(--space-6); }
   .abschnitt, .textseite { padding: var(--space-16) var(--space-5); }
   .hero-raster .ds-dotgrid { min-height: 176px; }
@@ -93,5 +209,7 @@ main > :last-child { border-bottom: 1px solid var(--line); }
   .hit-2 { left: 38%; }
   .hit-3 { left: 58%; }
   .ds-tabs__panel { padding: var(--space-5); }
-  .ds-stage { padding: var(--space-4); }
+  .graph { height: 640px; }
+  .graph.belebt .graph__linien g:not(.an) text { display: none; }
+  .knoten__text { font-size: 13px; }
 }

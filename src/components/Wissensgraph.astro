@@ -1,0 +1,199 @@
+---
+// Strukturierte Daten als Graph und als Code. Beides kommt aus lib/schema.ts.
+// Ohne Skript: Liste der Einträge plus Code.
+import { graph, kanten, knoten, schema } from '../lib/schema';
+
+// Plätze in Prozent: [x, y] am Desktop, [x, y] am Handy
+const plaetze: Record<string, [number, number, number, number]> = {
+  linkedin: [5, 14, 6, 5],
+  github: [19, 7, 56, 5],
+  n8n: [34, 9, 70, 15],
+  'claude-code': [47, 10, 60, 25],
+  offenburg: [5, 37, 6, 16],
+  person: [32, 48, 30, 40],
+  htw: [12, 80, 6, 28],
+  workflows: [64, 17, 8, 61],
+  'ki-suche': [57, 69, 58, 49],
+  content: [66, 90, 58, 77],
+  website: [83, 48, 14, 89],
+};
+const maskiert = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const faerbe = (s: string) => maskiert(s).replace(/^(\s*)("[^"]+")(:)/gm, '$1<b>$2</b>$3');
+const einruecken = (e: object) => faerbe(JSON.stringify(e, null, 2).replace(/^/gm, '    '));
+const bloecke = graph.map((e, i) => ({
+  id: e['@id'].split('#')[1],
+  code: einruecken(e) + (i < graph.length - 1 ? ',' : ''),
+}));
+---
+<div class="graph" data-graph data-kanten={JSON.stringify(kanten)}>
+  <svg class="graph__linien" aria-hidden="true"></svg>
+  <ul class="graph__knoten">
+    {knoten.map((k) => (
+      <li data-platz={plaetze[k.id]?.join(' ')} data-id={k.id}>
+        <button type="button" class={`knoten knoten--${k.typ.toLowerCase()}`} aria-pressed="false">
+          <span class="knoten__punkt"></span>
+          <span class="knoten__text"><span class="knoten__typ">{k.typ}</span>{k.name}</span>
+        </button>
+      </li>
+    ))}
+  </ul>
+</div>
+<div class="code">
+  <div class="code__kopf"><span>application/ld+json</span><span>schema.org</span></div>
+  <pre class="code__text" tabindex="0" role="region" aria-label="Strukturierte Daten als JSON" data-code><code><Fragment set:html={`{\n  <b>"@context"</b>: "${schema['@context']}",\n  <b>"@graph"</b>: [\n`} />{bloecke.map((b) => <span class="code__block" data-id={b.id}><Fragment set:html={b.code + '\n'} /></span>)}<Fragment set:html={'  ]\n}'} /></code></pre>
+</div>
+
+<script>
+  const buehne = document.querySelector<HTMLElement>('[data-graph]');
+  const code = document.querySelector<HTMLElement>('[data-code]');
+  if (buehne && code) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = buehne.querySelector('svg')!;
+    const ruhig = matchMedia('(prefers-reduced-motion: reduce)');
+    const kanten: { von: string; nach: string; was: string }[] = JSON.parse(buehne.dataset.kanten!);
+
+    const alle = [...buehne.querySelectorAll<HTMLElement>('li')].map((el) => ({
+      el, id: el.dataset.id!, knopf: el.querySelector('button')!,
+      platz: el.dataset.platz!.split(' ').map(Number) as [number, number, number, number],
+      x: 0, y: 0, vx: 0, vy: 0, hx: 0, hy: 0,
+    }));
+    type Knoten = (typeof alle)[number];
+    const nach = new Map(alle.map((k) => [k.id, k]));
+    const linien = kanten.map((k) => {
+      const g = document.createElementNS(NS, 'g');
+      const linie = document.createElementNS(NS, 'path');
+      const text = document.createElementNS(NS, 'text');
+      text.textContent = k.was;
+      g.append(linie, text);
+      svg.append(g);
+      return { ...k, g, linie, text, a: nach.get(k.von)!, b: nach.get(k.nach)! };
+    });
+
+    let gezogen: Knoten | null = null;
+    let laeuft = false;
+    const male = () => {
+      for (const k of alle) k.el.style.transform = `translate(${k.x}px, ${k.y}px)`;
+      for (const l of linien) {
+        const dx = l.b.x - l.a.x, dy = l.b.y - l.a.y, d = Math.hypot(dx, dy) || 1;
+        const ex = l.b.x - (dx / d) * 13, ey = l.b.y - (dy / d) * 13;
+        const w = Math.atan2(dy, dx);
+        const spitze = [0.45, -0.45].map((s) => `${ex - 7 * Math.cos(w + s)} ${ey - 7 * Math.sin(w + s)}`);
+        l.linie.setAttribute('d', `M${l.a.x} ${l.a.y}L${ex} ${ey}M${spitze[0]}L${ex} ${ey}L${spitze[1]}`);
+        l.text.setAttribute('x', String(l.a.x + dx * 0.55));
+        l.text.setAttribute('y', String(l.a.y + dy * 0.55 + 4));
+      }
+    };
+    // Federn: Jeder Knoten will an seinen Platz, Nachbarn eines gezogenen Knotens geben nach.
+    const schritt = () => {
+      let unruhe = 0;
+      for (const k of alle) {
+        if (k === gezogen) continue;
+        let zx = k.hx, zy = k.hy;
+        if (gezogen && linien.some((l) => (l.a === k && l.b === gezogen) || (l.b === k && l.a === gezogen))) {
+          zx += (gezogen.x - gezogen.hx) * 0.3;
+          zy += (gezogen.y - gezogen.hy) * 0.3;
+        }
+        k.vx = (k.vx + (zx - k.x) * 0.045) * 0.82;
+        k.vy = (k.vy + (zy - k.y) * 0.045) * 0.82;
+        k.x += k.vx; k.y += k.vy;
+        unruhe += Math.abs(k.vx) + Math.abs(k.vy) + Math.abs(zx - k.x) + Math.abs(zy - k.y);
+      }
+      male();
+      laeuft = gezogen !== null || unruhe > 0.5;
+      if (laeuft) requestAnimationFrame(schritt);
+    };
+    const wecke = () => {
+      if (ruhig.matches) {
+        for (const k of alle) if (k !== gezogen) { k.x = k.hx; k.y = k.hy; }
+        return male();
+      }
+      if (!laeuft) { laeuft = true; requestAnimationFrame(schritt); }
+    };
+    let bereit = false;
+    const messe = () => {
+      const { width, height } = buehne.getBoundingClientRect();
+      const s = width < 640 ? 2 : 0;
+      for (const k of alle) {
+        // Beschriftung bleibt auch auf schmalen Geräten im Feld
+        k.hx = Math.min((k.platz[s]! / 100) * width, width + 10 - k.knopf.offsetWidth);
+        k.hy = (k.platz[s + 1]! / 100) * height;
+      }
+      if (bereit) return wecke();
+      const mitte = nach.get('person')!;
+      for (const k of alle) { k.x = ruhig.matches ? k.hx : mitte.hx; k.y = ruhig.matches ? k.hy : mitte.hy; }
+      male();
+    };
+    buehne.classList.add('belebt');
+    new ResizeObserver(messe).observe(buehne);
+    // Der Graph entfaltet sich, sobald er sichtbar wird
+    const auge = new IntersectionObserver(([e]) => {
+      if (!e?.isIntersecting) return;
+      auge.disconnect();
+      bereit = true;
+      wecke();
+    }, { threshold: 0.25 });
+    auge.observe(buehne);
+
+    const bloecke = [...code.querySelectorAll<HTMLElement>('.code__block')];
+    let gewaehlt: string | null = null;
+    const zeige = (id: string | null) => {
+      const nah = new Set(id ? [id] : []);
+      for (const l of linien) {
+        const an = id !== null && (l.von === id || l.nach === id);
+        l.g.classList.toggle('an', an);
+        if (an) nah.add(l.von).add(l.nach);
+      }
+      buehne.classList.toggle('auswahl', id !== null);
+      for (const k of alle) k.el.classList.toggle('an', nah.has(k.id));
+      // Profile haben keinen eigenen Eintrag, sie stehen als sameAs bei der Person
+      const imCode = id && !bloecke.some((b) => b.dataset.id === id) ? 'person' : id;
+      for (const b of bloecke) b.classList.toggle('an', b.dataset.id === imCode);
+      return bloecke.find((b) => b.dataset.id === imCode);
+    };
+    const waehle = (id: string | null) => {
+      gewaehlt = id;
+      for (const k of alle) k.knopf.setAttribute('aria-pressed', String(k.id === id));
+      const b = zeige(id);
+      if (b) code.scrollTo({ top: b.offsetTop - code.clientHeight / 4, behavior: ruhig.matches ? 'auto' : 'smooth' });
+    };
+
+    for (const k of alle) {
+      let start: { px: number; py: number; x: number; y: number } | null = null;
+      let bewegt = false;
+      k.knopf.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        start = { px: e.clientX, py: e.clientY, x: k.x, y: k.y };
+        bewegt = false;
+        k.knopf.setPointerCapture(e.pointerId);
+      });
+      k.knopf.addEventListener('pointermove', (e) => {
+        if (!start) return;
+        const dx = e.clientX - start.px, dy = e.clientY - start.py;
+        if (!bewegt && Math.hypot(dx, dy) < 5) return;
+        bewegt = true;
+        gezogen = k;
+        const { width, height } = buehne.getBoundingClientRect();
+        k.x = Math.max(12, Math.min(width - 12, start.x + dx));
+        k.y = Math.max(12, Math.min(height - 12, start.y + dy));
+        if (ruhig.matches) male(); else wecke();
+      });
+      const los = () => {
+        if (!start) return;
+        start = null;
+        if (gezogen === k) { gezogen = null; k.vx = k.vy = 0; wecke(); }
+      };
+      k.knopf.addEventListener('pointerup', los);
+      k.knopf.addEventListener('pointercancel', los);
+      k.knopf.addEventListener('click', () => {
+        if (bewegt) { bewegt = false; return; }
+        waehle(gewaehlt === k.id ? null : k.id);
+      });
+      k.knopf.addEventListener('pointerenter', () => { if (!gezogen) zeige(k.id); });
+      k.knopf.addEventListener('pointerleave', () => { if (!gezogen) zeige(gewaehlt); });
+    }
+    for (const b of bloecke) {
+      b.addEventListener('pointerenter', () => zeige(b.dataset.id!));
+      b.addEventListener('pointerleave', () => zeige(gewaehlt));
+    }
+  }
+</script>

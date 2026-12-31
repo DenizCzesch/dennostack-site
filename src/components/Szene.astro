@@ -1,0 +1,53 @@
+---
+// Grafik mit beweglichen Ebenen. Das Grundbild enthält alles Weiße, die Ebenen
+// liegen im selben Koordinatenraum (1152 × 864) darüber. Bewegung: src/design/site.css.
+// Ohne Skript oder bei reduzierter Bewegung steht das fertige Bild still.
+import type { ImageMetadata } from 'astro';
+import workflows from '../assets/themen/workflows.webp';
+import workflowsVorne from '../assets/themen/workflows-vorne.webp';
+import kugel from '../assets/themen/kugel.webp';
+import kiSuche from '../assets/themen/ki-suche.webp';
+import karte from '../assets/themen/karte.webp';
+import content from '../assets/themen/content.webp';
+import seite from '../assets/themen/seite.webp';
+import wuerfel from '../assets/themen/wuerfel.webp';
+
+interface Props { motiv: 'workflows' | 'ki-suche' | 'content' }
+const { motiv } = Astro.props;
+
+const motive: Record<Props['motiv'], { bild: ImageMetadata; alt: string }> = {
+  workflows: { bild: workflows, alt: 'Fünf weiße Stufen mit Trichter, Presse, Tor und Ring. Eine blaue Kugel durchläuft sie von unten nach oben.' },
+  'ki-suche': { bild: kiSuche, alt: 'Viele weiße Karten in einem Kasten. Eine blaue Karte schwebt darüber in einer runden Linse.' },
+  content: { bild: content, alt: 'Vier schwebende Ebenen, von losen Bausteinen unten bis zur fertigen Seite oben. Ein blauer Würfel liegt als letzter Baustein darauf.' },
+};
+const { bild, alt } = motive[motiv];
+// Verschiebung der vorderen und rechten Karten gegenüber der Karte ganz links
+const karten = [[0, 0], [425, 24], [240, 121], [547, -39], [120, 61], [363, 57]];
+---
+<div class={`szene szene--${motiv}`} data-szene>
+  <img src={bild.src} width={bild.width} height={bild.height} alt={alt} loading="lazy" decoding="async" />
+  <svg viewBox="0 0 1152 864" aria-hidden="true" focusable="false">
+    {motiv === 'workflows' && (
+      <>
+        <g class="kugel"><g class="kugel__form"><image href={kugel.src} x="-23.5" y="-23.5" width="48" height="48" /></g></g>
+        <image href={workflowsVorne.src} x="240" y="240" width="540" height="390" />
+      </>
+    )}
+    {motiv === 'ki-suche' && (
+      <>
+        {karten.map(([x, y]) => (
+          <g transform={`translate(${x} ${y})`}><path class="gelesen" d="M222 397Q223 391 231 391L318 433Q325 437 325 444V558Q323 564 314 564L222 517Z" /></g>
+        ))}
+        <image class="karte" href={karte.src} x="456" y="220" width="244" height="224" />
+      </>
+    )}
+    {motiv === 'content' && (
+      <>
+        <image class="seite" href={seite.src} x="300" y="126" width="552" height="304" />
+        <ellipse class="schatten" cx="565" cy="385" rx="24" ry="8" />
+        <image class="wuerfel" href={wuerfel.src} x="530" y="340" width="54" height="56" />
+      </>
+    )}
+  </svg>
+  <button class="szene__pause" type="button" aria-label="Bewegung anhalten" hidden></button>
+</div>
