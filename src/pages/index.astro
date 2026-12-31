@@ -1,10 +1,13 @@
 ---
 import Seite from '../layouts/Seite.astro';
 import Themen from '../components/Themen.astro';
+import Punktfeld from '../components/Punktfeld.astro';
+import Wissensgraph from '../components/Wissensgraph.astro';
 import ausprobieren from '../assets/icons/ausprobieren.webp';
 import sprache from '../assets/icons/sprache.webp';
 import transparenz from '../assets/icons/transparenz.webp';
 import kostenlos from '../assets/icons/kostenlos.webp';
+import { schema } from '../lib/schema';
 import { site } from '../lib/site';
 import { veroeffentlicht } from '../lib/beitraege';
 
@@ -12,30 +15,6 @@ const neueste = (await veroeffentlicht()).slice(0, 5);
 const linkedin = site.profile[0].url;
 const datum = new Intl.DateTimeFormat('de-DE', { dateStyle: 'long', timeZone: 'UTC' });
 
-const person = `${site.url}/#person`;
-const schema = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'WebSite',
-      '@id': `${site.url}/#website`,
-      url: `${site.url}/`,
-      name: site.name,
-      description: site.beschreibung,
-      inLanguage: 'de',
-      publisher: { '@id': person },
-    },
-    {
-      '@type': 'Person',
-      '@id': person,
-      name: 'Deniz Czesch',
-      alternateName: 'Denno',
-      url: `${site.url}/`,
-      sameAs: site.profile.map((p) => p.url),
-      knowsAbout: ['KI im Marketing', 'KI-Workflows', 'KI-Agenten', 'Generative Engine Optimization', 'Suchmaschinenoptimierung'],
-    },
-  ],
-};
 ---
 <Seite titel={site.titel} beschreibung={site.beschreibung} schema={schema}>
   <section class="ds-hero hero">
@@ -48,13 +27,7 @@ const schema = {
     </div>
   </section>
 
-  <div class="hero-raster" aria-hidden="true">
-    <div class="ds-dotgrid ds-dotgrid--subtle">
-      <span class="ds-dotgrid__hit hit-1" data-label="Workflows"></span>
-      <span class="ds-dotgrid__hit hit-2" data-label="KI-Suche"></span>
-      <span class="ds-dotgrid__hit hit-3" data-label="Content"></span>
-    </div>
-  </div>
+  <Punktfeld />
 
   {neueste.length > 0 && (
     <section class="abschnitt" aria-labelledby="neu-titel">
@@ -110,7 +83,7 @@ const schema = {
         <img class="wert__icon" src={kostenlos.src} width="128" height="128" alt="" loading="lazy" decoding="async" />
         <div class="wert__text">
           <h3 class="text-h3">Alles hier ist kostenlos.</h3>
-          <p>Ich freue mich, wenn du mir auf <a href={linkedin} rel="me">LinkedIn</a> und Instagram folgst.</p>
+          <p>Ich freue mich, wenn du mir auf <a href={linkedin} rel="me">LinkedIn</a> folgst.</p>
         </div>
       </div>
     </div>
@@ -129,5 +102,13 @@ const schema = {
         </div>
       </div>
     </div>
+  </section>
+
+  <section class="abschnitt" id="daten" aria-labelledby="daten-titel">
+    <div class="abschnitt__kopf">
+      <h2 class="text-h2" id="daten-titel">So lesen mich Maschinen.</h2>
+      <p class="abschnitt__text">Mit strukturierten Daten beschreibe ich für Suchmaschinen, wer hinter dennostack steht. Du kannst die Punkte anklicken und ziehen. Darunter steht der Code, der auch in dieser Seite steckt.</p>
+    </div>
+    <Wissensgraph />
   </section>
 </Seite>
