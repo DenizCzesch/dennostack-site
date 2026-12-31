@@ -35,14 +35,13 @@ const schema = {
 ---
 <Seite titel={site.titel} beschreibung={site.beschreibung} schema={schema}>
   <section class="ds-hero hero">
-    <span class="ds-tagline">KI im Marketing</span>
+    <span class="ds-tagline">Tipps für den Alltag</span>
     <h1 class="ds-hero__title">Wie Marketing mit KI <span class="ds-accent">wirklich</span> funktioniert.</h1>
     <p class="ds-hero__lead">Ich baue KI-Workflows und Agenten fürs Marketing, probiere sie im Alltag aus und schreibe auf, was funktioniert und was nicht.</p>
     <div class="ds-hero__actions">
       <a class="ds-btn ds-btn--primary" href={linkedin} rel="me">Auf LinkedIn folgen</a>
       <a class="ds-btn ds-btn--secondary" href="#themen">Zu den Themen</a>
     </div>
-    {neueste.length === 0 && <span class="ds-hero__proof">Die ersten Beiträge sind in Arbeit.</span>}
   </section>
 
   <div class="hero-raster" aria-hidden="true">
