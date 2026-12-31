@@ -1,17 +1,5 @@
 # dennostack.com
 
-Website von Deniz Czesch (Denno) zu KI im Marketing: Workflows und Agenten, KI-Suche (GEO), Content mit KI.
-
-Statische Seite mit [Astro](https://astro.build), ausgeliefert über Cloudflare Workers. Kein CMS, keine Datenbank, keine Anfragen an fremde Server.
-
-## Lokal starten
-
-```sh
-npm ci
-npm run dev      # Entwicklung auf http://localhost:4321
-npm run check    # Typen, Inhaltsschema, Build, Links: läuft auch in GitHub Actions
-```
-
 ## Aufbau
 
 | Ordner | Inhalt |
