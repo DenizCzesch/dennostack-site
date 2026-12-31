@@ -1,6 +1,10 @@
 ---
 import Seite from '../layouts/Seite.astro';
 import Themen from '../components/Themen.astro';
+import ausprobieren from '../assets/icons/ausprobieren.webp';
+import sprache from '../assets/icons/sprache.webp';
+import transparenz from '../assets/icons/transparenz.webp';
+import kostenlos from '../assets/icons/kostenlos.webp';
 import { site } from '../lib/site';
 import { veroeffentlicht } from '../lib/beitraege';
 
@@ -74,24 +78,40 @@ const schema = {
     <Themen />
   </section>
 
-  <section id="arbeitsweise" aria-labelledby="arbeitsweise-titel">
+  <section id="wichtig" aria-labelledby="wichtig-titel">
     <div class="abschnitt abschnitt--offen">
       <div class="abschnitt__kopf">
-        <h2 class="text-h2" id="arbeitsweise-titel">So entstehen die Beiträge.</h2>
+        <h2 class="text-h2" id="wichtig-titel">Was mir wichtig ist.</h2>
       </div>
     </div>
-    <div class="prinzipien">
-      <div class="prinzip">
-        <h3 class="text-h3">Erst ausprobieren</h3>
-        <p>Bevor ich etwas empfehle, teste ich es selbst. Zu jedem Versuch gehören die Frage, der Aufbau und die Grenzen.</p>
+    <div class="werte">
+      <div class="wert">
+        <img class="wert__icon" src={ausprobieren.src} width="128" height="128" alt="" loading="lazy" decoding="async" />
+        <div class="wert__text">
+          <h3 class="text-h3">Ich liebe es, Neues auszuprobieren.</h3>
+          <p>Vor allem neue Technologien. Was ich dabei lerne, teile ich hier.</p>
+        </div>
       </div>
-      <div class="prinzip">
-        <h3 class="text-h3">Quellen offenlegen</h3>
-        <p>Jede Zahl bekommt eine Quelle und ein Datum. Stammt sie von einem Anbieter, der daran verdient, steht das dabei.</p>
+      <div class="wert">
+        <img class="wert__icon" src={sprache.src} width="128" height="128" alt="" loading="lazy" decoding="async" />
+        <div class="wert__text">
+          <h3 class="text-h3">Sprache ist die Brücke.</h3>
+          <p>Sie verbindet menschliche Intelligenz mit künstlicher, die auf Sprachmodellen (LLMs) basiert.</p>
+        </div>
       </div>
-      <div class="prinzip">
-        <h3 class="text-h3">KI-Einsatz zeigen</h3>
-        <p>KI hilft hier bei Recherche, Entwurf und Code. Was online geht, prüfe und verantworte ich.</p>
+      <div class="wert">
+        <img class="wert__icon" src={transparenz.src} width="128" height="128" alt="" loading="lazy" decoding="async" />
+        <div class="wert__text">
+          <h3 class="text-h3">Transparenz und Quellentreue sind mir wichtig.</h3>
+          <p>Du siehst, woher eine Zahl kommt und wo KI mitgeholfen hat, auch bei Bildern.</p>
+        </div>
+      </div>
+      <div class="wert">
+        <img class="wert__icon" src={kostenlos.src} width="128" height="128" alt="" loading="lazy" decoding="async" />
+        <div class="wert__text">
+          <h3 class="text-h3">Alles hier ist kostenlos.</h3>
+          <p>Ich freue mich, wenn du mir auf <a href={linkedin} rel="me">LinkedIn</a> und Instagram folgst.</p>
+        </div>
       </div>
     </div>
   </section>

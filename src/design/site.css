@@ -119,11 +119,14 @@ main > :last-child { border-bottom: 1px solid var(--line); }
 @keyframes schatten { 0%, 26% { opacity: 0; } 32%, 92% { opacity: 0.12; } 97%, 100% { opacity: 0; } }
 @keyframes einblenden { from { opacity: 0; transform: translateY(12px); } }
 
-/* Arbeitsweise */
-.prinzipien { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
-.prinzip { padding: var(--space-8); display: flex; flex-direction: column; gap: var(--space-3); }
-.prinzip + .prinzip { border-left: 1px solid var(--line); }
-.prinzip p { color: var(--ink-muted); }
+/* Was mir wichtig ist */
+.werte { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
+.wert { padding: var(--space-8); display: flex; align-items: center; gap: var(--space-6); }
+.wert:nth-child(even) { border-left: 1px solid var(--line); }
+.wert:nth-child(n + 3) { border-top: 1px solid var(--line); }
+.wert__icon { flex: none; width: 128px; height: 128px; border-radius: var(--radius-2xl); }
+.wert__text { display: flex; flex-direction: column; gap: var(--space-2); }
+.wert__text p { color: var(--ink-muted); }
 .abschnitt--offen { border-bottom: 1px solid var(--line); padding-bottom: var(--space-12); }
 
 /* Neueste Beiträge */
@@ -150,15 +153,18 @@ main > :last-child { border-bottom: 1px solid var(--line); }
 .fuss-links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
 
 @media (max-width: 860px) {
-  .prinzipien, .person { grid-template-columns: minmax(0, 1fr); }
-  .prinzip + .prinzip { border-left: 0; border-top: 1px solid var(--line); }
+  .werte, .person { grid-template-columns: minmax(0, 1fr); }
+  .wert:nth-child(even) { border-left: 0; }
+  .wert + .wert { border-top: 1px solid var(--line); }
   .ds-tabs__panel.thema { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {
   .ds-ruler { width: calc(100% - 2 * var(--space-4)); }
   .text-h1 { font-size: 36px; }
   .text-h2 { font-size: 32px; }
-  .ds-header, .ds-footer, .hero, .prinzip { padding-inline: var(--space-5); }
+  .ds-header, .ds-footer, .hero, .wert { padding-inline: var(--space-5); }
+  .wert { gap: var(--space-4); }
+  .wert__icon { width: 88px; height: 88px; border-radius: var(--radius-xl); }
   .ds-header { gap: var(--space-2) var(--space-6); }
   .abschnitt, .textseite { padding: var(--space-16) var(--space-5); }
   .hero-raster .ds-dotgrid { min-height: 176px; }
